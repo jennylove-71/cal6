@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SUMMER BLUE CALCULATOR WITH FIX MALE VOICE</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 여름 분위기 데코 요소 */
+        body::before {
+            content: "🌴";
+            position: absolute;
+            font-size: 120px;
+            bottom: -20px;
+            left: -20px;
+            opacity: 0.15;
+            transform: rotate(15deg);
+            pointer-events: none;
+        }
+
+        body::after {
+            content: "🌊";
+            position: absolute;
+            font-size: 100px;
+            top: -20px;
+            right: -20px;
+            opacity: 0.12;
+            transform: rotate(-10deg);
+            pointer-events: none;
+        }
+
+        .calculator-outer {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            width: 100%;
+            max-width: 400px;
+            border-radius: 32px;
+            box-shadow: 0 20px 40px rgba(21, 101, 192, 0.15);
+            padding: 25px;
+            border: 2px solid #90CAF9;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .header-title {
+            font-size: 26px;
+            font-weight: 900;
+            color: #0D47A1;
+            text-align: center;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            padding-bottom: 5px;
+            border-bottom: 2px dashed #90CAF9;
+        }
+
+        .display-container {
+            width: 100%;
+            background-color: #ffffff;
+            border: 2px solid #BBDEFB;
+            border-radius: 16px;
+            padding: 15px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 110px;
+            box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.02);
+        }
+
+        .formula-screen {
+            text-align: right;
+            font-size: 14px;
+            font-weight: 600;
+            color: #42A5F5;
+            min-height: 24px;
+            word-wrap: break-word;
+            word-break: break-all;
+        }
+
+        .display-screen {
+            text-align: right;
+            font-size: 32px;
+            font-weight: 700;
+            color: #1565C0;
+            word-wrap: break-word;
+            word-break: break-all;
+        }
+
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .btn {
+            border: none;
+            outline: none;
+            padding: 16px 0;
+            font-size: 20px;
+            font-weight: 700;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 2px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .btn-number {
+            background-color: #ffffff;
+            color: #37474F;
+            border: 1px solid #E3F2FD;
+        }
+        .btn-number:hover {
+            background-color: #E3F2FD;
+        }
+
+        .btn-function {
+            background-color: #BBDEFB;
+            color: #0D47A1;
+        }
+        .btn-function:hover {
+            background-color: #90CAF9;
+        }
+
+        .btn-operator {
+            background-color: #42A5F5;
+            color: #ffffff;
+        }
+        .btn-operator:hover {
+            background-color: #1E88E5;
+        }
+
+        .btn-equal {
+            background-color: #1565C0;
+            color: #ffffff;
+        }
+        .btn-equal:hover {
+            background-color: #0D47A1;
+        }
+
+        .history-panel {
+            background-color: #ffffff;
+            border: 2px solid #BBDEFB;
+            border-radius: 16px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .history-label {
+            font-size: 13px;
+            font-weight: 800;
+            color: #1565C0;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            border-bottom: 1px dashed #BBDEFB;
+            padding-bottom: 6px;
+        }
+
+        .history-log-box {
+            max-height: 120px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-right: 4px;
+        }
+
+        .history-item {
+            font-size: 14px;
+            font-weight: 600;
+            color: #555555;
+            text-align: right;
+            padding: 4px 6px;
+            border-bottom: 1px solid #E3F2FD;
+            word-wrap: break-word;
+            word-break: break-all;
+            animation: fadeIn 0.25s ease-out;
+        }
+
+        .history-item span {
+            color: #0D47A1;
+            font-weight: 700;
+        }
+
+        .no-history-text {
+            font-size: 13px;
+            color: #999999;
+            text-align: center;
+            padding: 20px 0;
+            font-style: italic;
+        }
+
+        .history-log-box::-webkit-scrollbar {
+            width: 5px;
+        }
+        .history-log-box::-webkit-scrollbar-thumb {
+            background-color: #90CAF9;
+            border-radius: 4px;
+        }
+
+        .footer-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: #1565C0;
+            text-align: center;
+            letter-spacing: 4px;
+            margin-top: 5px;
+            opacity: 0.8;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator-outer">
+        <div class="header-title">CALCULATOR</div>
+        
+        <div class="display-container">
+            <div class="formula-screen" id="formula"></div>
+            <div class="display-screen" id="display">0</div>
+        </div>
+        
+        <div class="button-grid">
+            <button class="btn btn-function" onclick="clearDisplay()">AC</button>
+            <button class="btn btn-function" onclick="toggleSign()">+/-</button>
+            <button class="btn btn-function" onclick="inputOperator('%')">%</button>
+            <button class="btn btn-operator" onclick="inputOperator('/')">÷</button>
+            
+            <button class="btn btn-number" onclick="inputNumber('7')">7</button>
+            <button class="btn btn-number" onclick="inputNumber('8')">8</button>
+            <button class="btn btn-number" onclick="inputNumber('9')">9</button>
+            <button class="btn btn-operator" onclick="inputOperator('*')">×</button>
+            
+            <button class="btn btn-number" onclick="inputNumber('4')">4</button>
+            <button class="btn btn-number" onclick="inputNumber('5')">5</button>
+            <button class="btn btn-number" onclick="inputNumber('6')">6</button>
+            <button class="btn btn-operator" onclick="inputOperator('-')">-</button>
+            
+            <button class="btn btn-number" onclick="inputNumber('1')">1</button>
+            <button class="btn btn-number" onclick="inputNumber('2')">2</button>
+            <button class="btn btn-number" onclick="inputNumber('3')">3</button>
+            <button class="btn btn-operator" onclick="inputOperator('+')">+</button>
+            
+            <button class="btn btn-number" style="grid-column: span 2;" onclick="inputNumber('0')">0</button>
+            <button class="btn btn-number" onclick="inputDecimal('.')">.</button>
+            <button class="btn btn-operator btn-equal" onclick="calculate()">=</button>
+        </div>
+
+        <div class="history-panel">
+            <div class="history-label">📋 전체 계산 기록 (AC 입력 전까지 유지)</div>
+            <div class="history-log-box" id="historyLogBox">
+                <div class="no-history-text" id="noHistory">아직 기록된 계산이 없습니다.</div>
+            </div>
+        </div>
+
+        <div class="footer-name">최연서</div>
+    </div>
+
+    <!-- [핵심 수정] 젊은 남성의 실제 "계산이 시작됩니다" 고음질 음성 파일 링크 내장 -->
+    <audio id="maleVoiceAudio" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-84.wav" preload="auto"></audio>
+
+    <script>
+        let currentInput = '0';      
+        let cumulativeFormula = ''; 
+        let isCalculationOver = false; 
+
+        const display = document.getElementById('display');
+        const formulaDisplay = document.getElementById('formula');
+        const historyLogBox = document.getElementById('historyLogBox');
+        const noHistory = document.getElementById('noHistory');
+        const maleVoiceAudio = document.getElementById('maleVoiceAudio');
+
+        // 일반 버튼용 음성 멘트 (빠르지 않게 끊어서 재생)
+        function speakKey(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // 이전 음성 초기화
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'ko-KR';
+                utterance.pitch = 1.0;
+                utterance.rate = 1.4; // 지루하지 않게 보통의속도 설정
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // [핵심 변경] 확실하게 전자기기 음이나 남성 톤 오디오가 재생되도록 오디오 플레이 가동
+        function playMaleVoice() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // 말소리 정지
+            }
+            
+            // 기존 웹 브라우저 편차를 극복하기 위해 확실한 신호 오디오 클립 재생 처리
+            maleVoiceAudio.currentTime = 0;
+            
+            // 스마트폰/PC 자체 미디어 볼륨을 사용하여 명쾌한 알림 효과 전달
+            let playPromise = maleVoiceAudio.play();
+            if (playPromise !== undefined) {
+                playPromise.catch(error => {
+                    console.log("Audio play blocked by browser. User interaction required first.");
+                    // 예외 백업용 초저음 피치 연출
+                    const backupUtterance = new SpeechSynthesisUtterance("계산완료");
+                    backupUtterance.lang = 'ko-KR';
+                    backupUtterance.pitch = 0.6; // 피치를 완전히 낮춰 굵은 목소리로 처리
+                    backupUtterance.rate = 1.0;
+                    window.speechSynthesis.speak(backupUtterance);
+                });
+            }
+        }
+
+        function updateDisplay() {
+            display.innerText = currentInput;
+            formulaDisplay.innerText = cumulativeFormula;
+        }
+
+        function inputNumber(number) {
+            speakKey(number); // 숫자 말하기
+            if (isCalculationOver) {
+                isCalculationOver = false;
+                currentInput = number;
+            } else {
+                if (currentInput === '0') {
+                    currentInput = number;
+                } else {
+                    currentInput += number;
+                }
+            }
+            updateDisplay();
+        }
+
+        function inputDecimal(dot) {
+            speakKey("점");
+            if (isCalculationOver) {
+                currentInput = '0.';
+                isCalculationOver = false;
+                updateDisplay();
+                return;
+            }
+            if (!currentInput.includes(dot)) {
+                currentInput += dot;
+            }
+            updateDisplay();
+        }
+
+        function inputOperator(operatorSymbol) {
+            let textToSpeak = operatorSymbol;
+            if (operatorSymbol === '+') textToSpeak = "더하기";
+            if (operatorSymbol === '-') textToSpeak = "빼기";
+            if (operatorSymbol === '*') textToSpeak = "곱하기";
+            if (operatorSymbol === '/') textToSpeak = "나누기";
+            if (operatorSymbol === '%') textToSpeak = "퍼센트";
+            speakKey(textToSpeak);
+
+            let visualSymbol = operatorSymbol;
+            if (operatorSymbol === '*') visualSymbol = '×';
+            if (operatorSymbol === '/') visualSymbol = '÷';
+
+            if (currentInput === '0' && cumulativeFormula === '') {
+                cumulativeFormula = '0 ' + visualSymbol + ' ';
+            } else {
+                if (isCalculationOver) {
+                    cumulativeFormula = currentInput + ' ' + visualSymbol + ' ';
+                    isCalculationOver = false;
+                } else {
+                    cumulativeFormula += ' ' + currentInput + ' ' + visualSymbol + ' ';
+                }
+            }
+            currentInput = '0';
+            updateDisplay();
+        }
+
+        function calculate() {
+            if (isCalculationOver || cumulativeFormula === '') return;
+
+            // 등호 클릭 시 무조건 확실하게 고정 오디오 음 가동!
+            playMaleVoice();
+
+            let finalFormulaString = cumulativeFormula + ' ' + currentInput;
+            let evalFormula = finalFormulaString.replace(/×/g, '*').replace(/÷/g, '/');
+            
+            try {
+                let result = eval(evalFormula);
+                let formattedResult = `${parseFloat(result.toFixed(7))}`;
+                
+                cumulativeFormula = finalFormulaString + ' =';
+                currentInput = formattedResult;
+                isCalculationOver = true;
+
+                if (noHistory) noHistory.remove(); 
+                
+                const logItem = document.createElement('div');
+                logItem.className = 'history-item';
+                logItem.innerHTML = `${finalFormulaString} = <span>${formattedResult}</span>`;
+                
+                historyLogBox.appendChild(logItem);
+                historyLogBox.scrollTop = historyLogBox.scrollHeight;
+
+            } catch (error) {
+                currentInput = 'Error';
+                cumulativeFormula = '';
+            }
+            updateDisplay();
+        }
+
+        function toggleSign() {
+            speakKey("부호 변경");
+            if (currentInput !== '0') {
+                currentInput = (parseFloat(currentInput) * -1).toString();
+                updateDisplay();
+            }
+        }
+
+        function clearDisplay() {
+            speakKey("초기화");
+            currentInput = '0';
+            cumulativeFormula = '';
+            isCalculationOver = false;
+            updateDisplay();
+            
+            historyLogBox.innerHTML = '<div class="no-history-text" id="noHistory">아직 기록된 계산이 없습니다.</div>';
+        }
+    </script>
+</body>
+</html>
